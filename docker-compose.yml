@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  database:
+    build: ./database
+    image: josepupiales/actividad2-database:latest
+    container_name: database
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: fintechdb
+      MYSQL_USER: fintech
+      MYSQL_PASSWORD: fintechpass
+    ports:
+      - "3306:3306"
+    networks:
+      - fintech-net
+
+  backend:
+    build: ./backend
+    image: josepupiales/actividad2-backend:latest
+    container_name: backend
+    depends_on:
+      - database
+    environment:
+      DB_HOST: database
+      DB_USER: fintech
+      DB_PASSWORD: fintechpass
+      DB_NAME: fintechdb
+    ports:
+      - "5000:5000"
+    networks:
+      - fintech-net
+
+  frontend:
+    build: ./frontend
+    image: josepupiales/actividad2-frontend:latest
+    container_name: frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    networks:
+      - fintech-net
+
+networks:
+  fintech-net:
+    driver: bridge
